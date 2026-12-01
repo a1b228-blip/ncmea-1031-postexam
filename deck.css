@@ -76,6 +76,26 @@ h2 em { font-style: normal; color: var(--hl); }
 .cover-title .speaker::before { content: ""; width: 56px; height: 3px; background: var(--hl); align-self: center; border-radius: 2px; }
 .cover-title .org { margin-top: 10px; padding-left: 74px; font-size: 24px; font-weight: 700; color: var(--muted); letter-spacing: .1em; }   /* 對齊黃線後面的文字 */
 .cover-title .speaker b { font-size: 36px; font-weight: 900; color: #fff; letter-spacing: .12em; }
+/* 封面得獎標示：與講者資訊拉開距離，金色只用在得獎區；字與獎章固定不動，只有金獎有一道慢速光澤掠過 */
+.awards-head { margin-top: 96px; display: flex; align-items: center; gap: 22px; width: 760px; }
+.awards-head span { font-size: 24px; font-weight: 800; letter-spacing: .32em; color: var(--hl); white-space: nowrap; }
+.awards-head::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, rgba(252, 211, 77, .7), rgba(252, 211, 77, 0)); }
+.awards { margin-top: 24px; display: flex; align-items: center; gap: 22px; }
+.award { display: flex; align-items: center; gap: 12px; padding: 14px 26px; border: 2px solid var(--hl); border-radius: 16px;
+  background: rgba(8, 18, 34, .6); color: var(--hl); }
+.award i { display: grid; place-items: center; }
+.award svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.award b { font-size: 34px; font-weight: 900; letter-spacing: .1em; white-space: nowrap; }
+.award.gold { position: relative; overflow: hidden; gap: 20px; padding: 16px 38px 16px 18px; border: none; color: #3d2a03;
+  background: linear-gradient(135deg, #fde68a, #fcd34d 50%, #e0a91a); box-shadow: 0 8px 36px rgba(252, 211, 77, .3); }
+.award.gold .medal { width: 76px; height: 76px; border-radius: 50%; background: #3d2a03; color: var(--hl); }
+.award.gold .medal svg { width: 44px; height: 44px; }
+.award.gold small { display: block; font-size: 20px; font-weight: 800; letter-spacing: .3em; color: #6b4a06; }
+.award.gold b { display: block; margin-top: 2px; font-size: 54px; line-height: 1.1; letter-spacing: .14em; color: #3d2a03; }
+.award.gold::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 40%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent); transform: skewX(-18deg);
+  animation: awardShine 4s ease-in-out infinite; }
+@keyframes awardShine { 0% { left: -60%; } 45%, 100% { left: 130%; } }
 .cover-title .lead { margin-top: 26px; font-size: 30px; font-weight: 700; color: var(--muted); letter-spacing: .06em; }
 .start-hint { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font-size: 20px; color: var(--dim); letter-spacing: .2em; }
 kbd { display: inline-block; padding: 1px 10px; border: 1px solid var(--dim); border-radius: 6px; font-family: inherit; margin: 0 4px; }
@@ -254,9 +274,15 @@ h2.small { font-size: 38px; top: 84px; }
 .cr-group { margin-top: 110px; }
 .cr-role { font-size: 24px; font-weight: 800; letter-spacing: .32em; color: #fcd34d; opacity: .9; margin-bottom: 18px; }
 .cr-name { font-size: 54px; font-weight: 800; letter-spacing: .22em; line-height: 1.5; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.8); }
-.credits .cr-end { position: absolute; left: 0; right: 0; top: 300px; text-align: center; opacity: 0; z-index: 3; }
-.cr-end h1 { margin-top: 22px; font-size: 104px; line-height: 1.15; font-weight: 900; letter-spacing: .06em; text-shadow: 0 8px 40px rgba(0,0,0,.7); }
-.cr-end h1 span { display: block; } .cr-end h1 .hl { color: var(--hl); }
+.credits .cr-end { position: absolute; left: 0; right: 0; top: 140px; text-align: center; opacity: 0; z-index: 1; text-shadow: 0 4px 24px rgba(0,0,0,.85); }
+.cr-end h1 { margin-top: 18px; font-size: 84px; line-height: 1.15; font-weight: 900; letter-spacing: .06em; text-shadow: 0 8px 40px rgba(0,0,0,.7); }
+.cr-end h1 .hl { color: var(--hl); font-style: normal; }
+/* 得獎結語：內文白／淺灰，重點句金色，「謝謝聆聽」縮小放最後 */
+.cr-msg { margin-top: 30px; }
+.cr-msg p { margin-top: 14px; font-size: 34px; line-height: 1.5; font-weight: 700; color: var(--muted); letter-spacing: .06em; }
+.cr-msg b { color: #fff; font-weight: 900; }
+.cr-own { margin-top: 30px; font-size: 40px; font-weight: 900; color: var(--hl); letter-spacing: .08em; }
+.cr-thanks { margin-top: 22px; font-size: 30px; font-weight: 800; color: var(--dim); letter-spacing: .5em; text-indent: .5em; }
 .credits .cr-fw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
 
 /* 開場載入畫面（全部素材載完才顯示「按 → 開始」） */

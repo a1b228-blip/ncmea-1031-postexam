@@ -728,6 +728,7 @@ export function createWorld(canvas) {
   const CREW_IDS = ["dingchen", "xiaohua", "yunding", "ruiyi"];
   const crew = DOOR_CREW.map((d, i) => { const m = makePerson(CREW_IDS[i]); m.position.set(d.at[0], 0, d.at[1]); doorScene.add(m); return m; });
   const sp = makePerson("son"); sp.visible = false; doorScene.add(sp);     // 標準病人（兒子）
+  const xiudi = makePerson("xiudi"); xiudi.visible = false; doorScene.add(xiudi);   // 帶隊老師 秀蒂（只在片尾謝幕出現）
   {
     const ex = makePerson("examiner", { label: false }); ex.position.set(284, 0, 272); ex.rotation.y = Math.atan2(24, -12); doorScene.add(ex); doorScene.userData.ex = ex;      // 考官（面向隊員）
     const badge = new THREE.Mesh(new THREE.BoxGeometry(0.4, 2.6, 1.8), mat(0xffffff)); badge.position.set(2.7, 11.5, 0); ex.add(badge);
@@ -1319,8 +1320,10 @@ export function createWorld(canvas) {
     for (const b of Object.values(B)) b.visible = false;
     leadRing.visible = false; compress(false); showO2(false); showPadsLine(false); bvm.visible = false; lampMode = null; ctLaserOn = ctScanOn = mriScanOn = defibOn = false;   // 片尾：警示燈關掉
     cart.position.set(338, 0, 308);                    // 急救車移到推床後面，不擋住謝幕的人
-    const cast = [crew[2], crew[3], crew[0], sp, crew[1], ...team999];   // 三位放射師、兒子、護理師、醫師＋兩位隊員
-    cast.forEach((m, i) => { m.visible = true; m.position.set(296 + i * 6.5, 0, 352); m.rotation.set(0, 0, 0); face(m, m.position.x, 430); setPose(m, "stand"); setExpr(m, "smile"); });   // 謝幕：微笑
+    // 站位（由左到右，使用者 2026-12-01 指定）：只留自己的團隊，帶隊老師秀蒂在正中間（急救團隊、標準病人、考官都不上台）
+    const cast = [crew[0], crew[1], xiudi, crew[3], crew[2]];   // 鼎晨、曉鏵、秀蒂、瑞益、云玎
+    team999.forEach((m) => { m.visible = false; }); sp.visible = false;
+    cast.forEach((m, i) => { m.visible = true; m.position.set(319 + (i - 2) * 7, 0, 352); m.rotation.set(0, 0, 0); face(m, m.position.x, 430); setPose(m, "stand"); setExpr(m, "smile"); });   // 謝幕：微笑
     if (!animate || step === 39) {
       if (animate && wasOn) { a.p.copy(p0); a.l.copy(l0); aimDual("mri", step === 39 ? CUR_HIGH : CUR_LOW, true); }
       else aimDual("mri", step === 39 ? CUR_HIGH : CUR_LOW, false);
@@ -1448,7 +1451,8 @@ export function createWorld(canvas) {
   function setDualCore(step, animate, ms = step) {        // ms＝MRI 那一側的步驟（第 9 頁新流程兩邊步驟對不齊時用）
     dualTl?.kill(); dualTl = null;
     povEnd(false);
-    [...crew, ...team999, sp].forEach((m) => { m.rotation.x = 0; m.rotation.z = 0; gsap.killTweensOf(personOf(m)); personOf(m).bow = 0; });   // 第 17 頁鞠躬中途離開時還原
+    [...crew, ...team999, sp, xiudi].forEach((m) => { m.rotation.x = 0; m.rotation.z = 0; gsap.killTweensOf(personOf(m)); personOf(m).bow = 0; });   // 第 17 頁鞠躬中途離開時還原
+    xiudi.visible = false;
     sonShake?.kill(); sonShake = null;
     const was = dualOn; dualOn = step != null;
     if (!dualOn) {                                     // 離開第 9 頁：只還原第 9 頁自己改過的東西

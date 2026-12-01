@@ -422,7 +422,7 @@ function fireworks(cv) {
   const burst = () => {
     const x = Math.random() < 0.5 ? 160 + Math.random() * 380 : 1060 + Math.random() * 380, y = 130 + Math.random() * 280, c = COLORS[n++ % COLORS.length];
     for (let i = 0; i < 70; i++) { const a = Math.random() * Math.PI * 2, v = 80 + Math.random() * 170; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c }); }
-    sfx.pop();
+    // 煙火不配音效（原本每朵一聲 sfx.pop()，使用者 2026-12-01 要求關掉）
   };
   const tick = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000), el = (now - t0) / 1000; last = now;
@@ -442,20 +442,34 @@ function fireworks(cv) {
 function creditsHook(sl, step, animate) {
   stopCredits();
   const roll = $(".cr-roll", sl), end = $(".cr-end", sl), dim = $(".cr-dim", sl), [top, bot] = $$(".cr-bar", sl), H = roll.offsetHeight;
-  const finale = () => { sfx.finale(); fireworks($(".cr-fw", sl)); };
+  // 結語每一行（由上到下）：接在名單後面一起往上捲，捲到自己的位置就定格
+  const lines = [$(".kicker", end), $("h1", end), ...$$(".cr-msg p", end), $(".cr-own", end), $(".cr-thanks", end)];
+  const finale = () => fireworks($(".cr-fw", sl));          // 煙火不配音效（使用者 2026-12-01 指定）
   if (step === 1 || !animate) {                             // 最後一張（→ 跳過捲動，或倒退回來）
     gsap.set(top, { y: 100 }); gsap.set(bot, { y: -100 }); gsap.set(dim, { opacity: 0.55 }); gsap.set(roll, { y: -H - 60 });
+    gsap.set(lines, { y: 0 });
     gsap.to(end, { opacity: 1, duration: animate ? 1 : 0 });
     if (animate) finale();
     return;
   }
-  gsap.set([top, bot], { y: 0 }); gsap.set(dim, { opacity: 0 }); gsap.set(roll, { y: 900 }); gsap.set(end, { opacity: 0 });
+  // 捲動速度（px/秒）、名單開始捲的時間、名單和結語的間距、每行多拉開的距離（→ 一行接一行定格）、到位前減速的距離
+  const V = 80, START = 5.6, GAP = 160, STAGGER = 70, SETTLE = 36;
+  const endTop = end.offsetTop, y0 = lines[0].offsetTop;
+  gsap.set([top, bot], { y: 0 }); gsap.set(dim, { opacity: 0 }); gsap.set(roll, { y: 900 }); gsap.set(end, { opacity: 1 });
   crTl = gsap.timeline();
   crTl.to(top, { y: 100, duration: 1.2, ease: "power2.inOut" }, 0.2).to(bot, { y: -100, duration: 1.2, ease: "power2.inOut" }, 0.2)   // 上下黑邊：電影寬銀幕
     .to(dim, { opacity: 0.55, duration: 3, ease: "sine.inOut" }, 5)                                          // 謝幕鞠躬後，3D 慢慢變暗
-    .to(roll, { y: -H - 60, duration: (900 + H + 60) / 58, ease: "none" }, 5.6)                             // 名單由下往上捲
-    .to(end, { opacity: 1, duration: 1.6, ease: "power2.out" }, ">-0.4")
-    .call(finale, null, "<0.3");
+    .to(roll, { y: -H - 60, duration: (900 + H + 60) / V, ease: "none" }, START);                           // 名單由下往上捲
+  let last = START;
+  lines.forEach((el, i) => {
+    const off = 900 + H + GAP - endTop - y0 + STAGGER * i;   // 名單開始捲時，這一行離定格位置還有多遠（緊接在名單最後一行下面）
+    const t1 = START + (off - SETTLE) / V;
+    gsap.set(el, { y: off });
+    crTl.to(el, { y: SETTLE, duration: t1 - START, ease: "none" }, START)    // 跟名單同速往上捲
+      .to(el, { y: 0, duration: 0.9, ease: "power2.out" }, t1);              // 到位前輕輕減速、定格
+    last = t1 + 0.9;
+  });
+  crTl.call(finale, null, last + 0.2);                                       // 最後一行定格後放煙火
 }
 const HOOKS = {
   credits: creditsHook,
@@ -678,6 +692,9 @@ preloadAll(({ ratio, failed, phase }) => {
   ld.classList.add("ready"); loading = "ready";
   $(".ld-msg", ld).textContent = failed ? "載入完成（部分素材失敗）" : "載入完成";
   $(".ld-pct", ld).textContent = "100%"; $(".ld-bar i", ld).style.width = "100%";
+  // 預覽用：網址加 ?p=頁面代號（例如 ?p=credits）→ 載完直接停在那一頁的最後一步（不播開場、不放音樂）
+  const peek = new URLSearchParams(location.search).get("p");
+  if (peek && ids.includes(peek)) { loading = false; ld.classList.add("hide"); jumpTo(peek, 99); }
 });
 function dismissLoader() {
   loading = false;

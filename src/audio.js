@@ -205,11 +205,11 @@ export const sfx = {
 
 // ---------- 背景音樂（Pixabay 免費授權，見 assets/music/授權紀錄.md） ----------
 // 各曲響度不同（-11 ～ -18 LUFS），GAIN 先把它們拉到差不多大聲；LEVEL＝整體背景音樂音量（壓在音效下面）
-const GAIN = { "01_opening": 0.62, "02_flow": 0.46, "02c_explore": 0.46, "02d_waiting": 1.05, "03_countdown": 0.71, "04_exam": 0.85, "05_worse": 0.67, "06_emergency": 0.74, "07_review": 1, "08_credits": 0.48 };
+const GAIN = { "01_opening": 0.4, "02_flow": 0.46, "02c_explore": 0.46, "02d_waiting": 1.05, "03_countdown": 0.71, "04_exam": 0.85, "05_worse": 0.67, "06_emergency": 0.74, "07_review": 1, "08_credits": 0.48 };
 const LEVEL = 0.45, FADE = 3;
 // 各曲的調（五度圈位置，以關係大調表示；程式分析估計）：相鄰兩首差超過 2 格，交疊時容易聽起來走音
 // → 不同時響：舊曲先收掉，新曲晚一點才進來
-const FIFTHS = { "01_opening": -5, "02_flow": -1, "02c_explore": 0, "02d_waiting": -4, "03_countdown": -4, "04_exam": -1, "05_worse": -3, "06_emergency": -2, "07_review": -1, "08_credits": 0 };
+const FIFTHS = { "01_opening": 0, "02_flow": -1, "02c_explore": 0, "02d_waiting": -4, "03_countdown": -4, "04_exam": -1, "05_worse": -3, "06_emergency": -2, "07_review": -1, "08_credits": 0 };
 const clash = (a, b) => { if (FIFTHS[a] == null || FIFTHS[b] == null) return false; const d = (((FIFTHS[a] - FIFTHS[b]) % 12) + 12) % 12; return Math.min(d, 12 - d) > 2; };
 const lastStop = {};
 const tracks = {};
